@@ -230,7 +230,7 @@ bool IsChartTFAllowed(string list, int curTF)
 //+------------------------------------------------------------------+
 //| Compute fractal support/resistance for one slot at chart bar i    |
 //+------------------------------------------------------------------+
-void ComputeSlotAtBar(int i,int tf,int fractalPeriod,int priceHighEnum,int priceLowEnum,double &outRes[],double &outSup[])
+void ComputeSlotAtBar(int i,int tf,int fractalPeriod,int priceHighEnum,int priceLowEnum,double &outRes[],double &outSup[],bool onlyAtDailyHighLow)
 {
    int y = iBarShift(NULL, tf, Time[i], false);
    if (y < 0) { outRes[i]=EMPTY_VALUE; outSup[i]=EMPTY_VALUE; return; }
@@ -258,6 +258,18 @@ void ComputeSlotAtBar(int i,int tf,int fractalPeriod,int priceHighEnum,int price
       if (iMA(NULL,tf,1,0,MODE_SMA, priceLowEnum, y+k) < compareTo) { supFound=false; break; }
       if ((y-k) < 0) { supFound=false; break; }
       if (iMA(NULL,tf,1,0,MODE_SMA, priceLowEnum, y-k) <= compareTo) { supFound=false; break; }
+   }
+
+   if(onlyAtDailyHighLow && (resFound || supFound))
+   {
+      int d = iBarShift(NULL, PERIOD_D1, iTime(NULL, tf, y), false);
+      if(d < 0) { resFound=false; supFound=false; }
+      else
+      {
+         double tol = Point/2;
+         if(resFound && MathAbs(iHigh(NULL, tf, y) - iHigh(NULL, PERIOD_D1, d)) > tol) resFound=false;
+         if(supFound && MathAbs(iLow(NULL, tf, y) - iLow(NULL, PERIOD_D1, d)) > tol) supFound=false;
+      }
    }
 
    // Place only one marker per higher-timeframe bar at its extreme
@@ -308,37 +320,37 @@ int start()
    {
       // Slot 1
       if(IsChartTFAllowed(VisibleOn1, Period()))
-         ComputeSlotAtBar(i, TimeFrame1, FractalPeriod1, PriceHigh1, PriceLow1, v1_1, v2_1);
+         ComputeSlotAtBar(i, TimeFrame1, FractalPeriod1, PriceHigh1, PriceLow1, v1_1, v2_1, false);
       else { v1_1[i] = EMPTY_VALUE; v2_1[i] = EMPTY_VALUE; }
 
       // Slot 2
       if(IsChartTFAllowed(VisibleOn2, Period()))
-         ComputeSlotAtBar(i, TimeFrame2, FractalPeriod2, PriceHigh2, PriceLow2, v1_2, v2_2);
+         ComputeSlotAtBar(i, TimeFrame2, FractalPeriod2, PriceHigh2, PriceLow2, v1_2, v2_2, false);
       else { v1_2[i] = EMPTY_VALUE; v2_2[i] = EMPTY_VALUE; }
 
       // Slot 3
       if(IsChartTFAllowed(VisibleOn3, Period()))
-         ComputeSlotAtBar(i, TimeFrame3, FractalPeriod3, PriceHigh3, PriceLow3, v1_3, v2_3);
+         ComputeSlotAtBar(i, TimeFrame3, FractalPeriod3, PriceHigh3, PriceLow3, v1_3, v2_3, true);
       else { v1_3[i] = EMPTY_VALUE; v2_3[i] = EMPTY_VALUE; }
 
       // Slot 4
       if(IsChartTFAllowed(VisibleOn4, Period()))
-         ComputeSlotAtBar(i, TimeFrame4, FractalPeriod4, PriceHigh4, PriceLow4, v1_4, v2_4);
+         ComputeSlotAtBar(i, TimeFrame4, FractalPeriod4, PriceHigh4, PriceLow4, v1_4, v2_4, false);
       else { v1_4[i] = EMPTY_VALUE; v2_4[i] = EMPTY_VALUE; }
 
       // Slot 5
       if(IsChartTFAllowed(VisibleOn5, Period()))
-         ComputeSlotAtBar(i, TimeFrame5, FractalPeriod5, PriceHigh5, PriceLow5, v1_5, v2_5);
+         ComputeSlotAtBar(i, TimeFrame5, FractalPeriod5, PriceHigh5, PriceLow5, v1_5, v2_5, false);
       else { v1_5[i] = EMPTY_VALUE; v2_5[i] = EMPTY_VALUE; }
 
       // Slot 6
       if(IsChartTFAllowed(VisibleOn6, Period()))
-         ComputeSlotAtBar(i, TimeFrame6, FractalPeriod6, PriceHigh6, PriceLow6, v1_6, v2_6);
+         ComputeSlotAtBar(i, TimeFrame6, FractalPeriod6, PriceHigh6, PriceLow6, v1_6, v2_6, false);
       else { v1_6[i] = EMPTY_VALUE; v2_6[i] = EMPTY_VALUE; }
 
       // Slot 7
       if(IsChartTFAllowed(VisibleOn7, Period()))
-         ComputeSlotAtBar(i, TimeFrame7, FractalPeriod7, PriceHigh7, PriceLow7, v1_7, v2_7);
+         ComputeSlotAtBar(i, TimeFrame7, FractalPeriod7, PriceHigh7, PriceLow7, v1_7, v2_7, false);
       else { v1_7[i] = EMPTY_VALUE; v2_7[i] = EMPTY_VALUE; }
    }
 
